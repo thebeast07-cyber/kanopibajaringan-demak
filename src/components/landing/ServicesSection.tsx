@@ -8,10 +8,9 @@ interface ServicesSectionProps {
   services: ServiceSchema[];
   namaUsaha: string;
   whatsappNumber: string;
-  onSelectService?: (serviceId: string) => void;
 }
 
-export function ServicesSection({ services, namaUsaha, whatsappNumber, onSelectService }: ServicesSectionProps) {
+export function ServicesSection({ services, namaUsaha, whatsappNumber }: ServicesSectionProps) {
   const utama = services.filter((s) => s.featured);
   const lainnya = services.filter((s) => !s.featured);
 
@@ -38,7 +37,6 @@ export function ServicesSection({ services, namaUsaha, whatsappNumber, onSelectS
               svc={svc}
               namaUsaha={namaUsaha}
               whatsappNumber={whatsappNumber}
-              onSelectService={onSelectService}
             />
           ))}
         </div>
@@ -55,7 +53,6 @@ export function ServicesSection({ services, namaUsaha, whatsappNumber, onSelectS
                     svc={svc}
                     namaUsaha={namaUsaha}
                     whatsappNumber={whatsappNumber}
-                    onSelectService={onSelectService}
                   />
                 </li>
               ))}

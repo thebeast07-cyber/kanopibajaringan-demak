@@ -1,15 +1,15 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { CompleteDataset } from '@/types/domain';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { BarBawah } from '@/components/layout/BarBawah';
 import { Hero } from '@/components/landing/Hero';
+import { PratinjauGaleri } from '@/components/landing/PratinjauGaleri';
 import { ServicesSection } from '@/components/landing/ServicesSection';
 import { ProcessSection } from '@/components/landing/ProcessSection';
 import { FaqSection } from '@/components/landing/FaqSection';
-import { EstimatorWizard } from '@/components/estimator/EstimatorWizard';
 import { getTarifBorongan } from '@/lib/estimator/pricingEngine';
 import { sapaanUmum, waTanyaUrl } from '@/lib/whatsapp';
 import { catatKlikWa, catatKunjungan } from '@/lib/jejak';
@@ -18,17 +18,12 @@ import { proyekTampil } from '@/lib/cms/galeri';
 /** Isi halaman depan. Datanya dari server (penyimpanan online), bukan dari browser. */
 export function HalamanDepan({ dataset }: { dataset: CompleteDataset }) {
   const config = dataset.businessConfig;
-  const adaGaleri = proyekTampil(dataset.galeri).length > 0;
+  const proyek = proyekTampil(dataset.galeri);
+  const adaGaleri = proyek.length > 0;
   const services = dataset.services.filter((s) => s.status === 'active');
   const faqs = [...dataset.faqs].sort((a, b) => a.order - b.order);
 
-  const [activeServiceId, setActiveServiceId] = useState<string>(services[0]?.id || '');
-
   useEffect(() => catatKunjungan(), []);
-
-  const handleSelectService = (serviceId: string) => {
-    setActiveServiceId(serviceId);
-  };
 
   const waHref = waTanyaUrl(config.frontlineContact.whatsappNumber, sapaanUmum(config.businessName));
   // Selama pemilik belum mengisi harga satu pun, kalimat yang menjanjikan angka diganti.
@@ -39,23 +34,23 @@ export function HalamanDepan({ dataset }: { dataset: CompleteDataset }) {
       <Navbar config={config} adaGaleri={adaGaleri} />
 
       <main className="flex-1">
+        {/* Urutannya: kenalan dulu (hero), lihat hasil kerja, baru harga. Kalkulator dulu
+            ada di sini, sekarang pindah ke halaman /estimator. */}
         <Hero config={config} dataset={dataset} />
 
-        {/* Kalkulator ditaruh langsung di bawah hero karena itu satu-satunya alasan
-            orang buka halaman ini. */}
-        <EstimatorWizard dataset={dataset} initialServiceId={activeServiceId} key={activeServiceId} />
+        <PratinjauGaleri proyek={proyek} />
 
         <ServicesSection
           services={services}
           namaUsaha={config.businessName}
           whatsappNumber={config.frontlineContact.whatsappNumber}
-          onSelectService={handleSelectService}
         />
         <ProcessSection adaHarga={adaHarga} />
         <FaqSection faqs={faqs} />
 
-        {/* Section portofolio dihapus: isinya 3 proyek karangan dengan foto stok dan
-            testimoni palsu. Foto proyek asli ada di kartu layanan dan di halaman /galeri. */}
+        {/* Section portofolio lama dihapus: isinya 3 proyek karangan dengan foto stok dan
+            testimoni palsu. Yang tampil sekarang (PratinjauGaleri) hanya foto proyek asli
+            dari galeri, dan hilang sendiri kalau galerinya kosong. */}
 
         <section className="bg-navy text-white py-16 sm:py-20">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5">
@@ -79,7 +74,7 @@ export function HalamanDepan({ dataset }: { dataset: CompleteDataset }) {
                 Chat WhatsApp
               </a>
               <a
-                href="#kalkulator"
+                href="/estimator"
                 className="w-full sm:w-auto flex items-center justify-center min-h-[52px] px-7 bg-navy-tua hover:bg-navy-muda text-white font-semibold rounded-xl border border-navy-muda transition-colors"
               >
                 {adaHarga ? 'Cek harga' : 'Isi ukuran'}

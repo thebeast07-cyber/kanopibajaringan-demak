@@ -77,6 +77,7 @@ export function BarBawah({ adaGaleri, wa }: BarBawahProps) {
   const pathname = usePathname();
   const awal = pathname === '/' ? '' : '/';
   const diGaleri = pathname.startsWith('/galeri');
+  const diEstimator = pathname.startsWith('/estimator');
   // Waktu keyboard HP terbuka (isi kalkulator), bar disembunyikan supaya tidak menutup kolom.
   const [mengetik, setMengetik] = useState(false);
 
@@ -98,7 +99,7 @@ export function BarBawah({ adaGaleri, wa }: BarBawahProps) {
 
   const menu = [
     { href: `${awal}#layanan`, label: 'Layanan', ikon: IKON.layanan },
-    { href: `${awal}#kalkulator`, label: 'Cek harga', ikon: IKON.cekHarga },
+    { href: '/estimator', label: 'Cek harga', ikon: IKON.cekHarga, aktif: diEstimator },
     ...(adaGaleri ? [{ href: '/galeri', label: 'Galeri', ikon: IKON.galeri, aktif: diGaleri }] : []),
   ];
 

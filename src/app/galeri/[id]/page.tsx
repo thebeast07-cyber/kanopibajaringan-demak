@@ -110,7 +110,7 @@ export default async function HalamanProyek({ params }: { params: { id: string }
                 Tanya lewat WhatsApp
               </TombolWaProyek>
               <a
-                href="/#kalkulator"
+                href="/estimator"
                 className="flex items-center justify-center min-h-[48px] px-5 rounded-xl border border-navy bg-white hover:bg-kertas-dalam text-navy font-semibold transition-colors"
               >
                 {adaHarga ? 'Cek harga' : 'Isi ukuran'}

@@ -12,6 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const proyek = proyekTampil(dataset.galeri);
   return [
     { url: `${base}/`, changeFrequency: 'weekly', priority: 1 },
+    { url: `${base}/estimator`, changeFrequency: 'weekly', priority: 0.9 },
     ...(proyek.length
       ? [
           { url: `${base}/galeri`, changeFrequency: 'weekly' as const, priority: 0.8 },

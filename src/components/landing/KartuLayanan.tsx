@@ -14,7 +14,6 @@ export interface KartuLayananProps {
   svc: ServiceSchema;
   namaUsaha: string;
   whatsappNumber: string;
-  onSelectService?: (serviceId: string) => void;
   /** Di admin: tampilan sama, tapi link tidak bisa diklik dan tidak dicatat. */
   pratinjau?: boolean;
 }
@@ -52,21 +51,20 @@ function LinkWa({
 
 function LinkHitung({
   svc,
-  onSelectService,
   pratinjau,
   className,
   children,
-}: Pick<KartuLayananProps, 'svc' | 'onSelectService' | 'pratinjau'> & { className: string; children: React.ReactNode }) {
+}: Pick<KartuLayananProps, 'svc' | 'pratinjau'> & { className: string; children: React.ReactNode }) {
   if (pratinjau) return <span className={className}>{children}</span>;
   return (
-    <a href="#kalkulator" onClick={() => onSelectService && onSelectService(svc.id)} className={className}>
+    <a href={`/estimator?layanan=${encodeURIComponent(svc.id)}`} className={className}>
       {children}
     </a>
   );
 }
 
 /** Kartu besar dengan galeri foto, untuk layanan unggulan. */
-export function KartuUtama({ svc, namaUsaha, whatsappNumber, onSelectService, pratinjau }: KartuLayananProps) {
+export function KartuUtama({ svc, namaUsaha, whatsappNumber, pratinjau }: KartuLayananProps) {
   const tarif = getTarifBorongan(svc);
   const min = getMinimumPengerjaan(svc);
   const bahan = svc.bahanStandar ?? [];
@@ -138,7 +136,6 @@ export function KartuUtama({ svc, namaUsaha, whatsappNumber, onSelectService, pr
 
         <LinkHitung
           svc={svc}
-          onSelectService={onSelectService}
           pratinjau={pratinjau}
           className="flex items-center justify-center min-h-[48px] mt-5 bg-navy hover:bg-navy-muda text-white font-semibold rounded-xl transition-colors"
         >
@@ -150,7 +147,7 @@ export function KartuUtama({ svc, namaUsaha, whatsappNumber, onSelectService, pr
 }
 
 /** Satu baris di daftar "Layanan lain". Bobotnya lebih rendah, jadi tampilannya lebih ringan (R-14). */
-export function BarisLainnya({ svc, namaUsaha, whatsappNumber, onSelectService, pratinjau }: KartuLayananProps) {
+export function BarisLainnya({ svc, namaUsaha, whatsappNumber, pratinjau }: KartuLayananProps) {
   const tarif = getTarifBorongan(svc);
   const bahan = svc.bahanStandar ?? [];
 
@@ -185,7 +182,6 @@ export function BarisLainnya({ svc, namaUsaha, whatsappNumber, onSelectService, 
         )}
         <LinkHitung
           svc={svc}
-          onSelectService={onSelectService}
           pratinjau={pratinjau}
           className="flex items-center justify-center min-h-[44px] px-4 border border-kertas-garis bg-white hover:bg-kertas-dalam text-navy font-semibold text-sm rounded-lg transition-colors"
         >

@@ -56,6 +56,20 @@ Aturan buat copy:
 
 ---
 
+## Susunan halaman
+
+Dua halaman utama, urutannya sengaja: orang kenal 3 Putra dulu, lihat hasil kerja, baru cek harga.
+
+| Halaman | Isi |
+|---|---|
+| `/` | Hero (perkenalan + contoh harga), pratinjau galeri (tiga proyek terbaru, hilang sendiri kalau galeri kosong), layanan, cara kerja, tanya jawab, ajakan bawah |
+| `/estimator` | Kalkulator harga di halamannya sendiri. Pilihan layanan dari kartu datang lewat `?layanan=<id>`; id yang tidak dikenal diabaikan |
+| `/galeri` | Semua proyek, dengan tombol WhatsApp per proyek |
+
+Judul hero: "Kanopi, pagar, sampai booth container. Mau bentuk seperti apa, kami siap kerjakan." (pilihan pemilik, 2026-12-01).
+Isi perkenalan hanya fakta yang sudah dikonfirmasi: spesialis kanopi di Demak, juga pagar, tralis, mezanine, booth container, dibuat sesuai keinginan, survei gratis, boleh batal tanpa biaya. Jumlah proyek ditulis "banyak" tanpa angka. Tahun berdiri dan garansi tidak ditulis (garansi dibahas saat survei).
+Harga yang bisa dihitung otomatis hanya layanan yang punya tarif borongan; pekerjaan custom dijelaskan "harganya setelah survei".
+
 ## Rasa yang dituju
 
 > **Enak, rapi, estetik.**

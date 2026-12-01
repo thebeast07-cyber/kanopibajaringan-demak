@@ -20,8 +20,8 @@ export async function generateMetadata(): Promise<Metadata> {
   // Judul buat Google menyebut jenis jasa dan kota, karena itu yang diketik orang di pencarian.
   const title = judulDepan(dataset);
   const description = adaHarga
-    ? `Cek harga pasang kanopi, atap baja ringan, pagar, dan railing di ${kota}. Masukkan ukuran, harganya langsung tampil, lanjut chat WhatsApp buat nego dan jadwal survei gratis.`
-    : `Pasang kanopi, atap baja ringan, pagar, dan railing di ${kota}. Masukkan ukuran, kirim lewat WhatsApp, kami hitungkan harganya. Survei lokasi gratis.`;
+    ? `Spesialis kanopi di ${kota}. Pagar, tralis, mezanine, dan booth container juga dikerjakan sesuai keinginan. Cek harga di kalkulator, survei lokasi gratis.`
+    : `Spesialis kanopi di ${kota}. Pagar, tralis, mezanine, dan booth container juga dikerjakan sesuai keinginan. Kirim ukurannya lewat WhatsApp, kami hitungkan harganya. Survei lokasi gratis.`;
 
   // Gambar preview waktu link dibagikan di WhatsApp: foto asli pertama dari pemilik (kartu
   // layanan dulu, lalu galeri), kalau belum ada pakai logo.

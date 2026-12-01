@@ -146,6 +146,12 @@ test.describe('Admin di HP sampai tampil ke pelanggan', () => {
     await expect(besar).toHaveCount(0);
     await expect(kartu.getByRole('button', { name: /Perbesar foto 1/ })).toBeFocused();
 
+    // Tombol di kartu membuka kalkulator di halamannya sendiri, dengan layanan itu sudah terpilih.
+    await kartu.getByRole('link', { name: 'Cek harga' }).click();
+    await expect(page).toHaveURL(/\/estimator\?layanan=svc-kanopi-alderon$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Berapa biayanya?' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Kanopi Alderon Twinwall' })).toHaveAttribute('aria-pressed', 'true');
+
     // Kalkulator: 5 m × 4 m = 20 m² × 800.000
     await expect(page.locator('#kalkulator')).toContainText('16.000.000');
 
@@ -153,6 +159,12 @@ test.describe('Admin di HP sampai tampil ke pelanggan', () => {
     const kalkulator = page.locator('#kalkulator');
     const panjang = kalkulator.getByLabel('Panjang (meter)');
     const lebar = kalkulator.getByLabel('Lebar (meter)');
+    // Halaman ini baru dibuka lewat klik. Ketikan sebelum React selesai hydrate cuma mengubah kolomnya,
+    // tidak sampai ke state, jadi tunggu dulu sampai kolom ukuran benar-benar terpasang ke React.
+    await page.waitForFunction(() => {
+      const kolom = document.querySelector('#kalkulator #panjang');
+      return !!kolom && Object.keys(kolom).some((k) => k.startsWith('__reactProps'));
+    });
     await panjang.fill('');
     await expect(panjang).toHaveValue('');
     await expect(kalkulator).not.toContainText('16.000.000');
@@ -183,7 +195,11 @@ test.describe('Admin di HP sampai tampil ke pelanggan', () => {
     });
     await kalkulator.getByLabel('Nama').fill('Budi');
     await kalkulator.getByLabel('Lokasi / kecamatan').fill('Sayung, Demak');
-    await kalkulator.getByRole('button', { name: /Lanjut chat WhatsApp/ }).click();
+    // Di HP, menu bawah muncul lagi begitu kolom ketik kehilangan fokus. Tombol yang kebetulan ada di
+    // jalur menu itu tidak kena klik, jadi tombolnya dibawa ke tengah layar dulu.
+    const tombolWa = kalkulator.getByRole('button', { name: /Lanjut chat WhatsApp/ });
+    await tombolWa.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await tombolWa.click();
     const urlWa = await page.evaluate(() => (window as unknown as { __urlWa?: string }).__urlWa || '');
     const pesan = decodeURIComponent(new URL(urlWa).searchParams.get('text') || '');
     expect(pesan).toContain('3,5 m × 2,5 m (8,75 m²)');
@@ -336,20 +352,36 @@ test.describe('Admin di HP sampai tampil ke pelanggan', () => {
     const page = await pelanggan.newPage();
     await page.goto('/');
 
-    // Halaman depan tetap seperti sebelum ada galeri: tidak ada bagian galeri, link menu tetap "#...".
+    // Halaman depan punya pratinjau galeri: foto proyek asli, tanpa tombol WhatsApp per kartu.
+    // Judul halaman /galeri ("Hasil pemasangan kami") tidak dipakai di sini.
     await expect(page.locator('#galeri')).toHaveCount(0);
     await expect(page.getByText('Hasil pemasangan kami')).toHaveCount(0);
+    const pratinjau = page.locator('#hasil-pasang');
+    await expect(pratinjau.getByRole('heading', { level: 2, name: 'Yang sudah kami pasang' })).toBeVisible();
+    await expect(pratinjau.locator('article').first()).toContainText('Kanopi Alderon Twinwall');
+    await expect(pratinjau.locator('article').first()).toContainText('Sayung, Demak · Mei 2026');
+    await expect(pratinjau.getByRole('link', { name: /WhatsApp/ })).toHaveCount(0);
+    await expect(pratinjau.getByRole('link', { name: 'Lihat semua proyek' })).toHaveAttribute('href', '/galeri');
     // Di HP header cuma logo, tanpa tombol garis tiga; menu atas (laptop) ikut punya Galeri.
     await expect(page.getByRole('button', { name: /menu/i })).toHaveCount(0);
     const menuAtas = page.locator('header nav');
     await expect(menuAtas.locator('a', { hasText: 'Galeri' })).toHaveAttribute('href', '/galeri');
-    await expect(menuAtas.locator('a', { hasText: 'Cek harga' })).toHaveAttribute('href', '#kalkulator');
+    await expect(menuAtas.locator('a', { hasText: 'Cek harga' })).toHaveAttribute('href', '/estimator');
 
     // Menu bawah HP: Layanan, Cek harga, Galeri, WhatsApp.
     const barBawah = page.getByRole('navigation', { name: 'Menu bawah' });
     await expect(barBawah.getByRole('link')).toHaveText(['Layanan', 'Cek harga', 'Galeri', 'WhatsApp']);
     await expect(barBawah.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute('href', /wa\.me\/6282228132455/);
-    // Waktu ngetik di kalkulator, bar disembunyikan biar nggak nutup kolom.
+    // "Cek harga" membawa ke halaman kalkulator dan jadi menu yang aktif.
+    await barBawah.getByRole('link', { name: 'Cek harga' }).click();
+    await expect(page).toHaveURL(/\/estimator$/);
+    await expect(barBawah.getByRole('link', { name: 'Cek harga' })).toHaveAttribute('aria-current', 'page');
+    // Waktu ngetik di kalkulator, bar disembunyikan biar nggak nutup kolom. Tunggu halamannya selesai
+    // hydrate dulu, karena pemantau fokus bar baru terpasang sesudah itu.
+    await page.waitForFunction(() => {
+      const kolom = document.querySelector('#kalkulator #panjang');
+      return !!kolom && Object.keys(kolom).some((k) => k.startsWith('__reactProps'));
+    });
     await page.locator('#kalkulator').getByLabel('Panjang (meter)').focus();
     await expect(barBawah).toBeHidden();
     await page.locator('#kalkulator').getByLabel('Panjang (meter)').blur();
@@ -398,7 +430,7 @@ test.describe('Admin di HP sampai tampil ke pelanggan', () => {
     await expect(barBawah.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute('href', hrefDetail);
 
     // Tautan menu tetap jalan dari halaman galeri.
-    await expect(page.locator('header a', { hasText: 'Cek harga' }).first()).toHaveAttribute('href', '/#kalkulator');
+    await expect(page.locator('header a', { hasText: 'Cek harga' }).first()).toHaveAttribute('href', '/estimator');
     await pelanggan.close();
   });
 
@@ -461,6 +493,7 @@ test.describe('Admin di HP sampai tampil ke pelanggan', () => {
     expect(robots).toMatch(/Sitemap: http:\/\/[^\s]+\/sitemap\.xml/);
     const sitemap = await (await tamu.request.get('/sitemap.xml')).text();
     expect(sitemap).toMatch(/<loc>http:\/\/[^<]+\/<\/loc>/);
+    expect(sitemap).toMatch(/<loc>http:\/\/[^<]+\/estimator<\/loc>/);
     expect(sitemap).not.toContain('/admin');
   });
 

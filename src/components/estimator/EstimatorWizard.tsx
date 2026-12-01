@@ -10,6 +10,8 @@ import { catatIsiUkuran, catatKlikWa } from '@/lib/jejak';
 interface EstimatorWizardProps {
   dataset: CompleteDataset;
   initialServiceId?: string;
+  /** Di halaman /estimator judulnya jadi h1, karena tidak ada judul lain di halaman itu. */
+  sebagaiHalaman?: boolean;
 }
 
 /**
@@ -20,7 +22,7 @@ interface EstimatorWizardProps {
  * layanan sudah borongan (lihat pricingRules tiap service). Spesifikasi detail dan
  * pekerjaan tambahan dibahas saat nego & survei lokasi.
  */
-export function EstimatorWizard({ dataset, initialServiceId }: EstimatorWizardProps) {
+export function EstimatorWizard({ dataset, initialServiceId, sebagaiHalaman = false }: EstimatorWizardProps) {
   const services = useMemo(
     () => dataset.services.filter((s) => s.status === 'active'),
     [dataset.services]
@@ -113,6 +115,8 @@ export function EstimatorWizard({ dataset, initialServiceId }: EstimatorWizardPr
 
   if (!activeService) return null;
 
+  const Judul = sebagaiHalaman ? 'h1' : 'h2';
+
   // outline bawaan dimatikan, jadi penggantinya harus lebih tebal dari sekadar
   // border yang ganti warna: cincin navy dua piksel, kelihatan jelas pas di-Tab (R-32).
   const fokus = 'focus:outline-none focus:border-navy focus:ring-2 focus:ring-navy';
@@ -133,9 +137,9 @@ export function EstimatorWizard({ dataset, initialServiceId }: EstimatorWizardPr
     <section id="kalkulator" className="py-16 sm:py-20 bg-kertas-dalam text-tinta border-b border-kertas-garis">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl space-y-3 mb-8">
-          <h2 className="font-heading text-3xl sm:text-4xl font-bold text-navy tracking-tight">
+          <Judul className="font-heading text-3xl sm:text-4xl font-bold text-navy tracking-tight">
             Berapa biayanya?
-          </h2>
+          </Judul>
           <p className="text-tinta-lembut leading-relaxed">
             {adaHargaSama
               ? 'Pilih layanan, masukkan ukurannya, harganya akan tampil langsung di sini.'

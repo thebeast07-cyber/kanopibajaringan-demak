@@ -4,6 +4,7 @@ import { calculateEstimate, getTarifBorongan } from '@/lib/estimator/pricingEngi
 import { formatRupiah, sapaanUmum, waTanyaUrl } from '@/lib/whatsapp';
 import { catatKlikWa } from '@/lib/jejak';
 import { angkaId } from '@/lib/estimator/ukuran';
+import { proyekTampil } from '@/lib/cms/galeri';
 
 interface HeroProps {
   config: BusinessConfigSchema;
@@ -20,6 +21,7 @@ export function Hero({ config, dataset }: HeroProps) {
     (s) => s.status === 'active' && s.measurementType === 'm2' && getTarifBorongan(s) !== null
   );
   const adaHarga = dataset.services.some((s) => s.status === 'active' && getTarifBorongan(s) !== null);
+  const adaGaleri = proyekTampil(dataset.galeri).length > 0;
   const contoh = contohLayanan
     ? calculateEstimate({ serviceId: contohLayanan.id, length: 5, width: 4 }, dataset).snapshot
     : null;
@@ -29,21 +31,40 @@ export function Hero({ config, dataset }: HeroProps) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <div className="lg:col-span-7 space-y-6">
-            <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-bold text-navy tracking-tight leading-[1.1]">
-              Mau pasang kanopi?
-              <br />
-              {adaHarga ? 'Cek dulu harganya di sini.' : 'Kirim ukurannya ke sini.'}
+            {/* Judul ini perkenalan: orang yang baru datang perlu tahu dulu 3 Putra mengerjakan
+                apa, baru ditawari kalkulator. Kalkulatornya sendiri ada di halaman /estimator. */}
+            <h1 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold text-navy tracking-tight leading-[1.15] text-balance">
+              <span className="block">Kanopi, pagar, sampai booth container.</span>
+              <span className="block">Mau bentuk seperti apa, kami siap kerjakan.</span>
             </h1>
 
-            <p className="text-lg text-tinta-lembut leading-relaxed max-w-xl">
-              {adaHarga
-                ? 'Masukkan ukurannya, harganya akan tampil langsung di sini. Kalau cocok, lanjut chat WhatsApp buat nego dan atur jadwal survei.'
-                : 'Masukkan ukurannya, lalu kirim lewat WhatsApp. Kami hitungkan harganya dan atur jadwal survei.'}
-            </p>
+            <div className="space-y-3 text-lg text-tinta-lembut leading-relaxed max-w-xl">
+              <p>
+                {config.businessName} spesialis kanopi di Demak. Pagar, tralis, mezanine, dan booth container juga kami
+                kerjakan. Model dan ukurannya mengikuti keinginan, disesuaikan dengan lokasi. Sudah banyak yang kami
+                pasang.
+                {adaGaleri && (
+                  <>
+                    {' '}
+                    <a
+                      href="/galeri"
+                      className="text-navy font-semibold underline underline-offset-4 decoration-navy-muda hover:decoration-2"
+                    >
+                      Lihat hasilnya di galeri.
+                    </a>
+                  </>
+                )}
+              </p>
+              <p>
+                {adaHarga
+                  ? 'Harga layanan standar bisa dicek langsung di kalkulator. Pekerjaan custom, harganya kami kasih setelah survei.'
+                  : 'Masukkan ukurannya, lalu kirim lewat WhatsApp. Kami hitungkan harganya dan atur jadwal survei.'}
+              </p>
+            </div>
 
             <div className="flex flex-col sm:flex-row gap-3 pt-1">
               <a
-                href="#kalkulator"
+                href="/estimator"
                 className="flex items-center justify-center min-h-[52px] px-7 bg-navy hover:bg-navy-muda text-white font-semibold rounded-xl transition-colors"
               >
                 {adaHarga ? 'Cek harga' : 'Masukkan ukuran'}
@@ -60,12 +81,13 @@ export function Hero({ config, dataset }: HeroProps) {
             </div>
 
             <p className="text-sm text-tinta-lembut pt-2 border-t border-kertas-garis">
-              Survei lokasi gratis di {config.serviceAreas.slice(0, 3).join(', ')}, dan sekitarnya.
+              Survei lokasi gratis di {config.serviceAreas.slice(0, 3).join(', ')}, dan sekitarnya. Boleh batal tanpa
+              biaya kalau harga setelah survei tidak cocok.
             </p>
           </div>
 
           {/* Motif identitas: angkanya yang jadi bintang, bukan foto stok.
-              Foto proyek asli dipasang di sini kalau 3 Putra sudah punya. */}
+              Foto proyek asli ada di pratinjau galeri tepat di bawah bagian ini. */}
           {contoh && contohLayanan && (
             <div className="lg:col-span-5">
               <div className="bg-white border border-kertas-garis rounded-2xl p-6 sm:p-8 shadow-sm">
@@ -86,7 +108,7 @@ export function Hero({ config, dataset }: HeroProps) {
                 </p>
 
                 <a
-                  href="#kalkulator"
+                  href={`/estimator?layanan=${encodeURIComponent(contohLayanan.id)}`}
                   className="flex items-center justify-center min-h-[48px] mt-6 bg-kertas-dalam hover:bg-kertas-garis text-navy font-semibold rounded-xl transition-colors"
                 >
                   Cek harga ukuran lain

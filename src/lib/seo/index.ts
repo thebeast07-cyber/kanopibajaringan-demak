@@ -16,6 +16,11 @@ export function judulDepan(d: CompleteDataset): string {
   return `Jasa Kanopi & Baja Ringan ${kota} | ${d.businessConfig.businessName}`;
 }
 
+export function judulEstimator(d: CompleteDataset): string {
+  const kota = kotaJudul(d.businessConfig.serviceAreas);
+  return `Cek Harga Pasang Kanopi ${kota} | ${d.businessConfig.businessName}`;
+}
+
 export function judulGaleri(d: CompleteDataset): string {
   const kota = kotaJudul(d.businessConfig.serviceAreas);
   return `Galeri Pemasangan Kanopi & Baja Ringan ${kota} | ${d.businessConfig.businessName}`;

@@ -21,7 +21,8 @@ interface NavbarProps {
 export function tautanSitus(pathname: string, adaGaleri: boolean) {
   const awal = pathname === '/' ? '' : '/';
   return [
-    { href: `${awal}#kalkulator`, label: 'Cek harga' },
+    // Kalkulator punya halaman sendiri, jadi tautannya tidak ikut aturan "#..." di bawah.
+    { href: '/estimator', label: 'Cek harga' },
     { href: `${awal}#layanan`, label: 'Layanan' },
     ...(adaGaleri ? [{ href: '/galeri', label: 'Galeri' }] : []),
     { href: `${awal}#cara-kerja`, label: 'Cara kerja' },

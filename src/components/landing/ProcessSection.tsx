@@ -1,18 +1,18 @@
 import React from 'react';
 
 // Empat langkah ini memang alur kerjanya, bukan template "How It Works".
-// Bedanya: langkah pertama terjadi di halaman ini, tiga sisanya di luar halaman.
+// Bedanya: langkah pertama terjadi di website (halaman /estimator), tiga sisanya di luar website.
 // Hierarki itu yang dipakai jadi tampilan, bukan empat kartu kembar bernomor.
 // Langkah pertama ikut kondisi data: selama harga belum diisi pemilik, kalkulator tidak
 // mengeluarkan angka, jadi kalimatnya tidak boleh menjanjikan itu.
 const LANGKAH_PERTAMA = {
   adaHarga: {
     judul: 'Cek harga dulu',
-    desc: 'Pilih layanan, masukkan ukurannya. Harganya akan tampil langsung di sini.',
+    desc: 'Buka halaman cek harga, pilih layanan, masukkan ukurannya. Harganya langsung tampil.',
   },
   belumAda: {
     judul: 'Isi ukuran dulu',
-    desc: 'Pilih layanan, masukkan ukurannya, lalu kirim lewat WhatsApp.',
+    desc: 'Buka halaman cek harga, pilih layanan, masukkan ukurannya, lalu kirim lewat WhatsApp.',
   },
 };
 

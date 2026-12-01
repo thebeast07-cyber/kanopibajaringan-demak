@@ -1,13 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { COMPREHENSIVE_DATASET } from '../../data/comprehensiveDataset';
-import { dataUsaha, jsonUntukScript, judulDepan, judulGaleri, kotaJudul } from './index';
+import { dataUsaha, jsonUntukScript, judulDepan, judulEstimator, judulGaleri, kotaJudul } from './index';
 
 const BASE = 'https://landingpagekanopi.vercel.app';
 
 test('judul halaman menyebut jenis jasa dan kota', () => {
   assert.equal(judulDepan(COMPREHENSIVE_DATASET), 'Jasa Kanopi & Baja Ringan Demak, Semarang | 3 Putra');
   assert.match(judulGaleri(COMPREHENSIVE_DATASET), /^Galeri Pemasangan Kanopi & Baja Ringan Demak, Semarang/);
+  assert.equal(judulEstimator(COMPREHENSIVE_DATASET), 'Cek Harga Pasang Kanopi Demak, Semarang | 3 Putra');
   assert.equal(kotaJudul(['A', 'B', 'C', 'D']), 'A, B, C');
 });
 
