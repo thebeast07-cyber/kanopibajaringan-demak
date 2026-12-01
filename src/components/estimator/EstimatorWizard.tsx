@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { angkaId, angkaUkuran, rapikanKetikanUkuran } from '@/lib/estimator/ukuran';
 import { CompleteDataset, EstimatorInput, ServiceSchema } from '@/types/domain';
 import { calculateEstimate, getTarifBorongan } from '@/lib/estimator/pricingEngine';
@@ -50,6 +50,19 @@ export function EstimatorWizard({ dataset, initialServiceId, sebagaiHalaman = fa
   const [formError, setFormError] = useState<string>('');
 
   const measurement = activeService?.measurementType ?? 'm2';
+
+  // Chip layanan yang dipilih dibawa ke tengah barisnya, supaya pilihan dari kartu layanan
+  // (?layanan=...) tidak tersembunyi di ujung baris yang bisa digeser. Yang digeser cuma baris
+  // chip-nya (scrollLeft), jadi halamannya sendiri tidak ikut tergulung.
+  const barisLayanan = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const baris = barisLayanan.current;
+    const chip = baris?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!baris || !chip) return;
+    baris.scrollLeft = chip.offsetLeft - (baris.clientWidth - chip.offsetWidth) / 2;
+    // Cukup sekali saat halaman dibuka; klik chip sudah kelihatan di layar.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const currentInput: EstimatorInput = {
     serviceId: activeService?.id ?? '',
@@ -150,9 +163,16 @@ export function EstimatorWizard({ dataset, initialServiceId, sebagaiHalaman = fa
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* ---------- Input ---------- */}
           <div className="lg:col-span-7 bg-white border border-kertas-garis rounded-2xl p-6 sm:p-8 space-y-7">
-            <fieldset>
+            {/* min-w-0: fieldset bawaannya selebar isinya, jadi baris chip tidak pernah bisa digeser. */}
+            <fieldset className="min-w-0">
               <legend className={fieldLabel}>Mau pasang apa?</legend>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {/* Di HP satu baris yang digeser, bukan tujuh tombol bertumpuk. Di layar lebar chip turun
+                  ke baris berikutnya. Nama di chip dipendekkan sampai tanda " / " (kode bahan), nama
+                  lengkapnya tetap jadi nama tombol untuk pembaca layar dan tampil di hasil. */}
+              <div
+                ref={barisLayanan}
+                className="relative -mx-6 sm:-mx-8 px-6 sm:px-8 flex gap-2 overflow-x-auto snap-x pb-2 lg:mx-0 lg:px-0 lg:pb-0 lg:flex-wrap lg:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              >
                 {services.map((svc) => {
                   const isActive = svc.id === activeService.id;
                   return (
@@ -160,14 +180,16 @@ export function EstimatorWizard({ dataset, initialServiceId, sebagaiHalaman = fa
                       key={svc.id}
                       type="button"
                       aria-pressed={isActive}
+                      aria-label={svc.title}
+                      title={svc.title}
                       onClick={() => setSelectedServiceId(svc.id)}
-                      className={`text-left px-4 min-h-[52px] flex items-center rounded-xl border font-semibold transition-colors ${
+                      className={`shrink-0 snap-center whitespace-nowrap px-4 min-h-[44px] flex items-center rounded-full border text-sm font-semibold transition-colors ${
                         isActive
                           ? 'bg-navy border-navy text-white'
                           : 'bg-white border-kertas-garis text-tinta hover:border-navy-muda'
                       }`}
                     >
-                      {svc.title}
+                      {svc.title.split(' / ')[0]}
                     </button>
                   );
                 })}
