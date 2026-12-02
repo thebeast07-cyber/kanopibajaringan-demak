@@ -11,13 +11,15 @@ interface FotoBesarProps {
   mulai: number;
   /** Dipanggil dengan nomor foto terakhir yang dilihat, biar galeri kecil ikut pindah ke sana. */
   onTutup: (terakhir: number) => void;
+  /** Isi tambahan di bawah keterangan (mis. tombol WhatsApp), menurut foto yang sedang dilihat. */
+  renderBawah?: (aktif: number) => React.ReactNode;
 }
 
 const kelasTombol =
   'inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-3 rounded-lg border border-white/40 text-white font-semibold hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed';
 
 /** Foto layanan layar penuh. Utuh tanpa terpotong, bisa digeser ke foto lain. */
-export function FotoBesar({ fotos, judul, mulai, onTutup }: FotoBesarProps) {
+export function FotoBesar({ fotos, judul, mulai, onTutup, renderBawah }: FotoBesarProps) {
   const { jalurRef, aktif, aktifRef, geser, saatGeser } = useGeserFoto(fotos.length, mulai);
   const lembarRef = useRef<HTMLDivElement>(null);
   const tutupRef = useRef<HTMLButtonElement>(null);
@@ -42,8 +44,8 @@ export function FotoBesar({ fotos, judul, mulai, onTutup }: FotoBesarProps) {
         geser(e.key === 'ArrowRight' ? 1 : -1);
       } else if (e.key === 'Tab' && lembarRef.current) {
         e.stopPropagation();
-        const bisa = Array.from(lembarRef.current.querySelectorAll<HTMLButtonElement>('button:not([disabled])'));
-        const i = bisa.indexOf(document.activeElement as HTMLButtonElement);
+        const bisa = Array.from(lembarRef.current.querySelectorAll<HTMLElement>('button:not([disabled]), a[href]'));
+        const i = bisa.indexOf(document.activeElement as HTMLElement);
         const tujuan = e.shiftKey ? (i <= 0 ? bisa.length - 1 : i - 1) : i === bisa.length - 1 ? 0 : i + 1;
         e.preventDefault();
         bisa[tujuan]?.focus();
@@ -98,7 +100,8 @@ export function FotoBesar({ fotos, judul, mulai, onTutup }: FotoBesarProps) {
         ))}
       </ul>
 
-      <div className="px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] flex items-center justify-between gap-3">
+      <div className="px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-3">
+      <div className="flex items-center justify-between gap-3">
         {banyak ? (
           <button type="button" onClick={() => geser(-1)} disabled={aktif === 0} aria-label="Foto sebelumnya" className={kelasTombol}>
             ←
@@ -122,6 +125,8 @@ export function FotoBesar({ fotos, judul, mulai, onTutup }: FotoBesarProps) {
         ) : (
           <span />
         )}
+      </div>
+      {renderBawah?.(aktif)}
       </div>
     </div>,
     document.body

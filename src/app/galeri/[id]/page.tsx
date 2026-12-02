@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
   const dipasang = teksDipasang(proyek.dipasang);
   const description =
     proyek.keterangan?.trim() ||
-    `Foto asli pemasangan ${proyek.judul} di ${proyek.lokasi}${dipasang ? `, ${dipasang}` : ''}. Tanya harganya lewat WhatsApp.`;
+    `Foto asli pemasangan ${proyek.judul}${proyek.lokasi.trim() ? ` di ${proyek.lokasi.trim()}` : ''}${dipasang ? `, ${dipasang}` : ''}. Tanya harganya lewat WhatsApp.`;
   const foto = proyek.fotos[0];
 
   return {
@@ -65,7 +65,7 @@ export default async function HalamanProyek({ params }: { params: { id: string }
     .slice(0, 3);
 
   const rincian = [
-    { label: 'Lokasi', isi: proyek.lokasi },
+    proyek.lokasi.trim() && { label: 'Lokasi', isi: proyek.lokasi.trim() },
     dipasang && { label: 'Dipasang', isi: dipasang },
     proyek.ukuran && { label: 'Ukuran', isi: proyek.ukuran },
     layanan && layanan.title !== proyek.judul && { label: 'Jenis layanan', isi: layanan.title },
@@ -84,7 +84,7 @@ export default async function HalamanProyek({ params }: { params: { id: string }
             Semua proyek
           </a>
 
-          <GaleriFoto fotos={proyek.fotos} judul={proyek.judul} />
+          <GaleriFoto fotos={proyek.fotos} judul={proyek.judul} utuh />
 
           <div className="space-y-4">
             <h1 className="font-heading text-3xl sm:text-4xl font-bold text-navy leading-tight">{proyek.judul}</h1>

@@ -3,12 +3,12 @@ import { notFound } from 'next/navigation';
 import { bacaDatasetTerbit } from '@/lib/server/penyimpanan';
 import { alamatResmi, asalPermintaan } from '@/lib/server/asal';
 import { judulGaleri } from '@/lib/seo';
-import { proyekTampil } from '@/lib/cms/galeri';
+import { proyekTampil, semuaFoto } from '@/lib/cms/galeri';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { BarBawah } from '@/components/layout/BarBawah';
 import { sapaanUmum, waTanyaUrl } from '@/lib/whatsapp';
-import { KartuProyek } from '@/components/landing/KartuProyek';
+import { MozaikGaleri } from '@/components/landing/MozaikGaleri';
 import { CatatKunjungan } from '@/components/landing/CatatKunjungan';
 
 // Sama seperti halaman depan: data dibaca dari Redis (lewat cache), jadi dirender tiap kunjungan.
@@ -56,15 +56,12 @@ export default async function HalamanGaleri() {
           <div className="max-w-2xl space-y-3">
             <h1 className="font-heading text-3xl sm:text-4xl font-bold text-navy tracking-tight">Hasil pemasangan kami</h1>
             <p className="text-tinta-lembut leading-relaxed">
-              {proyek.length} proyek, semua foto asli dari lokasi. Harganya tergantung ukuran dan bahan, jadi kalau ada
-              yang cocok, tanya langsung lewat WhatsApp.
+              {semuaFoto(proyek).length} foto dari {proyek.length} proyek, semua asli dari lokasi. Ketuk foto untuk
+              melihatnya besar. Harganya tergantung ukuran dan bahan, jadi kalau ada yang cocok, tanya langsung lewat
+              WhatsApp.
             </p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {proyek.map((p) => (
-              <KartuProyek key={p.id} proyek={p} kontak={kontak} />
-            ))}
-          </div>
+          <MozaikGaleri proyek={proyek} kontak={kontak} />
         </div>
       </main>
       <Footer config={config} />

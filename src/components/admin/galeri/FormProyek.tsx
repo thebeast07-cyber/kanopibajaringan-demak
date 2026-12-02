@@ -9,8 +9,10 @@ import { TombolSalin } from '../TombolSalin';
 import { useStatusSimpan } from '../../../lib/cms/sinkronServer';
 import {
   IsianProyek,
+  JENIS_PROYEK,
   KesalahanProyek,
   isianDariProyek,
+  jenisDariDaftar,
   periksaProyek,
   ringkasProyek,
   terapkanProyek,
@@ -37,9 +39,14 @@ interface FormProyekProps {
 
 const bulanIni = () => new Date().toISOString().slice(0, 7);
 
+// Nilai pilihan "tulis sendiri" di dropdown jenis. Bukan jenis sungguhan, jadi tidak ikut disimpan.
+const PILIHAN_LAIN = '__lain__';
+
 export function FormProyek({ proyek, baru, layanan, onSimpan, onHapus }: FormProyekProps) {
   const [awal, setAwal] = useState<IsianProyek>(() => isianDariProyek(proyek));
   const [isian, setIsian] = useState<IsianProyek>(awal);
+  // Proyek lama yang namanya bukan dari daftar langsung dibuka dalam mode tulis sendiri.
+  const [tulisSendiri, setTulisSendiri] = useState(() => Boolean(awal.judul.trim()) && !jenisDariDaftar(awal.judul));
   const [salah, setSalah] = useState<KesalahanProyek>({});
   const [gagal, setGagal] = useState('');
   const [menyimpan, setMenyimpan] = useState(false);
@@ -82,12 +89,14 @@ export function FormProyek({ proyek, baru, layanan, onSimpan, onHapus }: FormPro
     setSalah(({ fotos: _, ...sisa }) => sisa);
   };
 
-  // Pilih layanan: nama produk ikut terisi, selama pemilik belum menulis nama sendiri.
-  const pilihLayanan = (serviceId: string) => {
-    const lama = layanan.find((s) => s.id === isian.serviceId)?.title ?? '';
-    const judulMasihBawaan = !isian.judul.trim() || isian.judul.trim() === lama;
-    const baruTitle = layanan.find((s) => s.id === serviceId)?.title ?? '';
-    ubah(judulMasihBawaan && baruTitle ? { serviceId, judul: baruTitle } : { serviceId });
+  const pilihJenis = (nilai: string) => {
+    if (nilai === PILIHAN_LAIN) {
+      setTulisSendiri(true);
+      ubah({ judul: '' });
+    } else {
+      setTulisSendiri(false);
+      ubah({ judul: nilai });
+    }
   };
 
   const kirim = async (e: React.FormEvent) => {
@@ -155,7 +164,7 @@ export function FormProyek({ proyek, baru, layanan, onSimpan, onHapus }: FormPro
     : berubah
     ? 'Ada perubahan belum disimpan.'
     : !terakhir
-    ? 'Foto, nama produk, dan lokasi wajib. Sisanya boleh kosong.'
+    ? 'Cukup foto. Jenisnya sudah terisi Kanopi, ganti kalau perlu. Sisanya boleh kosong.'
     : 'Belum ada perubahan.';
 
   return (
@@ -208,69 +217,43 @@ export function FormProyek({ proyek, baru, layanan, onSimpan, onHapus }: FormPro
         <section className={`${kelasKartu} p-4 space-y-4`}>
           <h2 className={kelasJudulKartu}>Detail proyek</h2>
 
-          {layanan.length > 0 && (
-            <div className="space-y-1.5">
-              <label htmlFor={id('layanan')} className={kelasLabel}>
-                Jenis layanan <span className="font-normal text-tinta-lembut">(boleh kosong)</span>
-              </label>
-              <select
-                id={id('layanan')}
-                value={isian.serviceId}
-                onChange={(e) => pilihLayanan(e.target.value)}
-                aria-describedby={id('layanan-bantuan')}
-                className={`${kelasKolom()} appearance-none`}
-              >
-                <option value="">Tidak dipilih</option>
-                {layanan.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.title}
-                  </option>
-                ))}
-              </select>
-              <p id={id('layanan-bantuan')} className={kelasBantuan}>
-                Buat statistik: kelihatan layanan mana yang paling sering ditanya dari galeri.
-              </p>
-            </div>
-          )}
-
           <div className="space-y-1.5">
-            <label htmlFor={id('judul')} className={kelasLabel}>
-              Nama produk
+            <label htmlFor={id('jenis')} className={kelasLabel}>
+              Jenis pekerjaan
             </label>
-            <input
-              id={id('judul')}
-              type="text"
-              value={isian.judul}
-              placeholder="mis. Kanopi Alderon"
-              onChange={(e) => ubah({ judul: e.target.value })}
-              aria-invalid={Boolean(salah.judul)}
-              aria-describedby={deskripsi(id('judul-bantuan'), salah.judul && id('judul-salah'))}
-              className={`${kelasKolom(Boolean(salah.judul))} placeholder:text-tinta-samar`}
-            />
-            <p id={id('judul-bantuan')} className={kelasBantuan}>
-              Ikut tertulis di pesan WhatsApp pelanggan.
+            <select
+              id={id('jenis')}
+              value={tulisSendiri ? PILIHAN_LAIN : isian.judul}
+              onChange={(e) => pilihJenis(e.target.value)}
+              aria-invalid={Boolean(salah.judul) && !tulisSendiri}
+              aria-describedby={deskripsi(id('jenis-bantuan'), salah.judul && id('judul-salah'))}
+              className={`${kelasKolom(Boolean(salah.judul) && !tulisSendiri)} appearance-none`}
+            >
+              {JENIS_PROYEK.map((j) => (
+                <option key={j} value={j}>
+                  {j}
+                </option>
+              ))}
+              <option value={PILIHAN_LAIN}>Lainnya (tulis sendiri)</option>
+            </select>
+            {tulisSendiri && (
+              <input
+                id={id('judul')}
+                type="text"
+                value={isian.judul}
+                placeholder="mis. Kanopi gerbang"
+                aria-label="Tulis jenis pekerjaannya"
+                autoFocus={!isian.judul}
+                onChange={(e) => ubah({ judul: e.target.value })}
+                aria-invalid={Boolean(salah.judul)}
+                aria-describedby={deskripsi(salah.judul && id('judul-salah'))}
+                className={`${kelasKolom(Boolean(salah.judul))} placeholder:text-tinta-samar`}
+              />
+            )}
+            <p id={id('jenis-bantuan')} className={kelasBantuan}>
+              Jadi nama proyek, ikut tertulis di pesan WhatsApp pelanggan, dan dipakai buat penyaring di galeri.
             </p>
             {pesanSalah('judul')}
-          </div>
-
-          <div className="space-y-1.5">
-            <label htmlFor={id('lokasi')} className={kelasLabel}>
-              Lokasi pemasangan
-            </label>
-            <input
-              id={id('lokasi')}
-              type="text"
-              value={isian.lokasi}
-              placeholder="mis. Sayung, Demak"
-              onChange={(e) => ubah({ lokasi: e.target.value })}
-              aria-invalid={Boolean(salah.lokasi)}
-              aria-describedby={deskripsi(id('lokasi-bantuan'), salah.lokasi && id('lokasi-salah'))}
-              className={`${kelasKolom(Boolean(salah.lokasi))} placeholder:text-tinta-samar`}
-            />
-            <p id={id('lokasi-bantuan')} className={kelasBantuan}>
-              Cukup kecamatan dan kota. Jangan tulis alamat rumah pelanggan.
-            </p>
-            {pesanSalah('lokasi')}
           </div>
 
           <div className="space-y-1.5">
@@ -288,6 +271,24 @@ export function FormProyek({ proyek, baru, layanan, onSimpan, onHapus }: FormPro
               className={kelasKolom(Boolean(salah.dipasang))}
             />
             {pesanSalah('dipasang')}
+          </div>
+
+          <div className="space-y-1.5">
+            <label htmlFor={id('lokasi')} className={kelasLabel}>
+              Lokasi pemasangan <span className="font-normal text-tinta-lembut">(boleh kosong)</span>
+            </label>
+            <input
+              id={id('lokasi')}
+              type="text"
+              value={isian.lokasi}
+              placeholder="mis. Sayung, Demak"
+              onChange={(e) => ubah({ lokasi: e.target.value })}
+              aria-describedby={id('lokasi-bantuan')}
+              className={`${kelasKolom()} placeholder:text-tinta-samar`}
+            />
+            <p id={id('lokasi-bantuan')} className={kelasBantuan}>
+              Cukup kecamatan dan kota. Jangan tulis alamat rumah pelanggan.
+            </p>
           </div>
 
           <div className="space-y-1.5">
@@ -317,6 +318,31 @@ export function FormProyek({ proyek, baru, layanan, onSimpan, onHapus }: FormPro
               className={`${kelasKolom()} py-3 leading-relaxed placeholder:text-tinta-samar`}
             />
           </div>
+
+          {layanan.length > 0 && (
+            <div className="space-y-1.5">
+              <label htmlFor={id('layanan')} className={kelasLabel}>
+                Layanan terkait <span className="font-normal text-tinta-lembut">(boleh kosong)</span>
+              </label>
+              <select
+                id={id('layanan')}
+                value={isian.serviceId}
+                onChange={(e) => ubah({ serviceId: e.target.value })}
+                aria-describedby={id('layanan-bantuan')}
+                className={`${kelasKolom()} appearance-none`}
+              >
+                <option value="">Tidak dipilih</option>
+                {layanan.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.title}
+                  </option>
+                ))}
+              </select>
+              <p id={id('layanan-bantuan')} className={kelasBantuan}>
+                Buat statistik: kelihatan layanan mana yang paling sering ditanya dari galeri.
+              </p>
+            </div>
+          )}
         </section>
 
         <section className={`${kelasKartu} p-4 space-y-2`}>
@@ -364,7 +390,9 @@ export function FormProyek({ proyek, baru, layanan, onSimpan, onHapus }: FormPro
             <button
               type="submit"
               form="form-proyek"
-              disabled={menyimpan || (!berubah && !gagal)}
+              // Proyek baru selalu bisa ditekan: jenisnya sudah terisi, jadi belum ada yang "berubah"
+              // sebelum foto diunggah, dan pemilik perlu dapat pesan kalau fotonya belum ada.
+              disabled={menyimpan || (!berubah && !gagal && Boolean(terakhir))}
               className={`${kelasTombolUtama} w-full`}
             >
               {menyimpan ? 'Menyimpan...' : 'Simpan'}

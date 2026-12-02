@@ -8,12 +8,14 @@ import { useGeserFoto } from './useGeserFoto';
 interface GaleriFotoProps {
   fotos: FotoLayananSchema[];
   judul: string;
+  /** Foto tampil utuh dengan latar di sisinya, bukan dipotong ke 4:3. Dipakai di halaman proyek. */
+  utuh?: boolean;
 }
 
 const kelasTombol =
   'inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg border border-kertas-garis bg-white hover:bg-kertas-dalam text-navy font-semibold disabled:opacity-40 disabled:cursor-not-allowed';
 
-export function GaleriFoto({ fotos, judul }: GaleriFotoProps) {
+export function GaleriFoto({ fotos, judul, utuh = false }: GaleriFotoProps) {
   const { jalurRef, aktif, keFoto, geser, saatGeser } = useGeserFoto(fotos.length);
   const [besar, setBesar] = useState<number | null>(null);
   const banyak = fotos.length > 1;
@@ -50,7 +52,7 @@ export function GaleriFoto({ fotos, judul }: GaleriFotoProps) {
                 src={foto.url}
                 alt={foto.keterangan || `${judul}, foto ${i + 1} dari ${fotos.length}`}
                 loading={i === 0 ? 'eager' : 'lazy'}
-                className="w-full h-full object-cover"
+                className={`w-full h-full ${utuh ? 'object-contain' : 'object-cover'}`}
               />
               {/* Tanda kecil kalau fotonya bisa diketuk buat dilihat besar. */}
               <span

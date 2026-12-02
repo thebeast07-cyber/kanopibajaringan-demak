@@ -1,18 +1,19 @@
 import React from 'react';
 import { ProyekGaleriSchema } from '@/types/domain';
-import { ringkasProyek } from '@/lib/cms/galeri';
+import { fotoPilihan } from '@/lib/cms/galeri';
+import { MozaikFoto } from './MozaikFoto';
 
-const JUMLAH_TAMPIL = 3;
+const JUMLAH_FOTO = 6;
 
 /**
- * Tiga proyek terbaru di halaman depan, supaya orang lihat hasil kerjanya sebelum diajak
- * hitung harga. Sengaja tanpa tombol WhatsApp di tiap kartu: tombolnya cukup di hero dan
- * ajakan paling bawah, kartu lengkapnya ada di /galeri. Daftar masuk sudah urut terbaru
- * (lihat proyekTampil), dan bagian ini tidak dirender kalau galeri kosong.
+ * Beberapa foto di halaman depan, supaya orang lihat hasil kerjanya sebelum diajak hitung harga.
+ * Bentuknya mozaik yang sama dengan /galeri, tapi diketuk membuka halaman proyeknya. Sengaja tanpa
+ * tombol WhatsApp: tombolnya cukup di hero dan ajakan paling bawah. Bagian ini tidak dirender
+ * kalau galeri kosong.
  */
 export function PratinjauGaleri({ proyek }: { proyek: ProyekGaleriSchema[] }) {
-  const tampil = proyek.slice(0, JUMLAH_TAMPIL);
-  if (tampil.length === 0) return null;
+  const items = fotoPilihan(proyek, JUMLAH_FOTO);
+  if (items.length === 0) return null;
 
   return (
     <section id="hasil-pasang" className="py-16 sm:py-20 bg-kertas-dalam text-tinta border-b border-kertas-garis">
@@ -24,35 +25,13 @@ export function PratinjauGaleri({ proyek }: { proyek: ProyekGaleriSchema[] }) {
           <p className="text-tinta-lembut leading-relaxed">Semua foto asli dari lokasi.</p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {tampil.map((p) => {
-            const href = `/galeri/${p.id}`;
-            const ringkas = ringkasProyek(p);
-            return (
-              <article key={p.id} className="bg-white border border-kertas-garis rounded-2xl overflow-hidden">
-                {/* Foto dan judul menuju halaman yang sama, jadi foto dilewati keyboard dan pembaca layar. */}
-                <a href={href} tabIndex={-1} aria-hidden="true" className="block aspect-[4/3] bg-kertas-dalam">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={p.fotos[0].url} alt="" loading="lazy" className="w-full h-full object-cover" />
-                </a>
-                <div className="p-5 space-y-1">
-                  <h3 className="font-heading text-lg font-bold text-navy leading-snug">
-                    <a href={href} className="hover:underline underline-offset-4">
-                      {p.judul}
-                    </a>
-                  </h3>
-                  {ringkas && <p className="text-sm text-tinta-lembut">{ringkas}</p>}
-                </div>
-              </article>
-            );
-          })}
-        </div>
+        <MozaikFoto items={items} hrefDi={(item) => `/galeri/${item.proyek.id}`} />
 
         <a
           href="/galeri"
           className="inline-flex items-center justify-center min-h-[48px] px-6 border border-navy bg-white hover:bg-kertas text-navy font-semibold rounded-xl transition-colors"
         >
-          Lihat semua proyek
+          Lihat semua foto
         </a>
       </div>
     </section>

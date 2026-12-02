@@ -225,6 +225,9 @@ export interface FotoLayananSchema {
   keterangan?: string; // dipakai juga sebagai teks alternatif gambar
   /** Versi JPEG 1200x630 untuk preview link di WhatsApp. Hanya dibuat untuk foto galeri. */
   og?: string;
+  /** Lebar dan tinggi foto (piksel) setelah dikecilkan. Dipakai galeri supaya kotaknya pas sebelum foto selesai dimuat. Foto lama belum punya. */
+  w?: number;
+  h?: number;
 }
 
 export interface ServiceSchema {

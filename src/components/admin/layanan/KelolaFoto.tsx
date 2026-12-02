@@ -3,7 +3,7 @@
 import React, { useRef, useState } from 'react';
 import { FotoLayananSchema } from '../../../types/domain';
 import { BATAS_FOTO, geserFoto } from '../../../lib/cms/isiDataLayanan';
-import { buatPratinjauOg, kecilkanFoto } from '../../../lib/cms/kecilkanFoto';
+import { buatPratinjauOg, kecilkanFoto, kecilkanFotoDenganUkuran } from '../../../lib/cms/kecilkanFoto';
 import { kelasBantuan, kelasTombolKedua } from '../gaya';
 
 const kelasTombolKecil =
@@ -50,9 +50,10 @@ export function KelolaFoto({ serviceId, idDasar, fotos, ubahFotos, galeri = fals
     for (let i = 0; i < dipakai.length; i++) {
       setKemajuan(`Mengunggah ${i + 1} dari ${dipakai.length} foto...`);
       try {
-        const url = await unggah(dipakai[i], serviceId);
+        const kecil = await kecilkanFotoDenganUkuran(dipakai[i]);
+        const url = await unggah(dipakai[i], serviceId, kecil.blob);
         const og = galeri ? await unggah(dipakai[i], serviceId, await buatPratinjauOg(dipakai[i])) : undefined;
-        ubahFotos((lama) => [...lama, og ? { url, og } : { url }]);
+        ubahFotos((lama) => [...lama, { url, w: kecil.w, h: kecil.h, ...(og ? { og } : {}) }]);
       } catch (err) {
         pesan.push((err as Error).message);
       }

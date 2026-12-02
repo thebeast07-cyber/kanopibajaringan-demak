@@ -310,21 +310,25 @@ test.describe('Admin di HP sampai tampil ke pelanggan', () => {
     await page.getByRole('link', { name: 'Tambah proyek' }).click();
     await expect(page).toHaveURL(/\/admin\/galeri\/baru$/);
 
-    // Pilih layanan: nama produk ikut terisi, lalu dirapikan pemilik.
-    await page.getByLabel('Jenis layanan').selectOption('svc-kanopi-alderon');
-    await expect(page.getByLabel('Nama produk')).toHaveValue('Kanopi Alderon Twinwall / RS');
-    await page.getByLabel('Nama produk').fill('Kanopi Alderon Twinwall');
-
-    // Tanpa foto dan lokasi, Simpan menolak dengan kalimat yang jelas.
+    // Jenisnya sudah terisi Kanopi tanpa diketik, jadi yang wajib cuma foto.
+    await expect(page.getByLabel('Jenis pekerjaan')).toHaveValue('Kanopi');
     await page.getByRole('button', { name: 'Simpan' }).click();
     await expect(page.getByText('Unggah minimal satu foto. Galeri isinya foto.')).toBeVisible();
-    await expect(page.getByText('Isi lokasi pemasangan, misalnya Sayung, Demak.')).toBeVisible();
+    await expect(page.getByText(/Isi lokasi/)).toHaveCount(0);
+
+    // Jenis yang tidak ada di daftar ditulis sendiri lewat "Lainnya".
+    await expect(page.getByLabel('Jenis pekerjaan').locator('option')).toHaveText([
+      'Kanopi', 'Pagar', 'Tralis', 'Railing', 'Mezanine', 'Booth container', 'Lainnya (tulis sendiri)',
+    ]);
+    await page.getByLabel('Jenis pekerjaan').selectOption({ label: 'Lainnya (tulis sendiri)' });
+    await page.getByLabel('Tulis jenis pekerjaannya').fill('Kanopi Alderon Twinwall');
+    await page.getByLabel('Layanan terkait').selectOption('svc-kanopi-alderon');
 
     await page
       .locator('input[type=file]')
       .setInputFiles(FOTO_TAMBAHAN.slice(0, 2).map((f) => ({ name: f.name, mimeType: 'image/png', buffer: f.buffer })));
     await expect(page.getByText('2 dari 10 foto', { exact: false })).toBeVisible({ timeout: 20_000 });
-    await page.getByLabel('Lokasi pemasangan').fill('Sayung, Demak');
+    await page.getByLabel(/^Lokasi pemasangan/).fill('Sayung, Demak');
     await page.getByLabel(/Bulan dipasang/).fill('2026-05');
     await page.getByLabel(/^Ukuran/).fill('6 × 4 m');
     await page.getByLabel(/^Keterangan/).fill('Atap twinwall bening, rangka hollow dicat hitam.');
@@ -340,6 +344,9 @@ test.describe('Admin di HP sampai tampil ke pelanggan', () => {
     expect(galeri).toHaveLength(1);
     expect(galeri[0].fotos).toHaveLength(2);
     for (const foto of galeri[0].fotos) {
+      // Ukuran foto disimpan supaya mozaik memesan kotak yang pas sebelum fotonya selesai dimuat.
+      expect(foto.w).toBeGreaterThan(0);
+      expect(foto.h).toBeGreaterThan(0);
       expect(foto.og).toBeTruthy();
       const og = await page.request.get(foto.og);
       expect(og.headers()['content-type']).toBe('image/jpeg');
@@ -358,10 +365,11 @@ test.describe('Admin di HP sampai tampil ke pelanggan', () => {
     await expect(page.getByText('Hasil pemasangan kami')).toHaveCount(0);
     const pratinjau = page.locator('#hasil-pasang');
     await expect(pratinjau.getByRole('heading', { level: 2, name: 'Yang sudah kami pasang' })).toBeVisible();
-    await expect(pratinjau.locator('article').first()).toContainText('Kanopi Alderon Twinwall');
-    await expect(pratinjau.locator('article').first()).toContainText('Sayung, Demak · Mei 2026');
+    const fotoPratinjau = pratinjau.getByRole('link', { name: 'Lihat proyek: Kanopi Alderon Twinwall di Sayung, Demak' });
+    await expect(fotoPratinjau).toHaveCount(2);
+    await expect(fotoPratinjau.first()).toHaveAttribute('href', /\/galeri\/gal-[a-z0-9]+$/);
     await expect(pratinjau.getByRole('link', { name: /WhatsApp/ })).toHaveCount(0);
-    await expect(pratinjau.getByRole('link', { name: 'Lihat semua proyek' })).toHaveAttribute('href', '/galeri');
+    await expect(pratinjau.getByRole('link', { name: 'Lihat semua foto' })).toHaveAttribute('href', '/galeri');
     // Di HP header cuma logo, tanpa tombol garis tiga; menu atas (laptop) ikut punya Galeri.
     await expect(page.getByRole('button', { name: /menu/i })).toHaveCount(0);
     const menuAtas = page.locator('header nav');
@@ -392,13 +400,25 @@ test.describe('Admin di HP sampai tampil ke pelanggan', () => {
     await expect(barBawah.getByRole('link', { name: 'Galeri' })).toHaveAttribute('aria-current', 'page');
     const galeri = page.locator('main');
     await expect(galeri.getByRole('heading', { name: 'Hasil pemasangan kami' })).toBeVisible();
-    const kartu = galeri.locator('article').first();
-    await expect(kartu).toContainText('Kanopi Alderon Twinwall');
-    await expect(kartu).toContainText('Sayung, Demak · Mei 2026');
-    await expect(kartu).toContainText('2 foto');
-    await expect(kartu).not.toContainText('Rp');
+    await expect(galeri).toContainText('2 foto dari 1 proyek');
+    await expect(galeri).not.toContainText('Rp');
+    // Cuma satu jenis pekerjaan, jadi penyaringnya tidak perlu tampil.
+    await expect(galeri.getByRole('group', { name: /Saring/ })).toHaveCount(0);
 
-    const hrefWa = (await kartu.getByRole('link', { name: 'Tanya lewat WhatsApp soal Kanopi Alderon Twinwall' }).getAttribute('href')) || '';
+    // Fotonya mozaik; diketuk jadi layar penuh dengan keterangan proyek dan tombol WhatsApp.
+    const fotoGaleri = galeri.getByRole('button', { name: 'Perbesar foto: Kanopi Alderon Twinwall di Sayung, Demak' });
+    await expect(fotoGaleri).toHaveCount(2);
+    // Klik sebelum halaman selesai hydrate tidak membuka apa-apa, jadi tunggu tombolnya terpasang ke React.
+    await page.waitForFunction(() => {
+      const tombol = document.querySelector('[data-mozaik="0"]');
+      return !!tombol && Object.keys(tombol).some((k) => k.startsWith('__reactProps'));
+    });
+    await fotoGaleri.first().click();
+    const lembarFoto = page.getByRole('dialog', { name: /ukuran besar/ });
+    await expect(lembarFoto).toContainText('Kanopi Alderon Twinwall · Sayung, Demak · Mei 2026');
+    await expect(lembarFoto).not.toContainText('Rp');
+
+    const hrefWa = (await lembarFoto.getByRole('link', { name: 'Tanya lewat WhatsApp' }).getAttribute('href')) || '';
     const pesan = decodeURIComponent(new URL(hrefWa).searchParams.get('text') || '');
     expect(hrefWa).toMatch(/^https:\/\/wa\.me\/6282228132455\?/);
     expect(pesan).toContain('foto Kanopi Alderon Twinwall di Sayung, Demak dari galeri website');
@@ -407,7 +427,7 @@ test.describe('Admin di HP sampai tampil ke pelanggan', () => {
     expect(linkProyek).toBeTruthy();
 
     // Halaman proyek: link yang ikut di pesan, preview-nya foto pertama versi JPEG.
-    await kartu.getByRole('link', { name: 'Kanopi Alderon Twinwall', exact: true }).click();
+    await lembarFoto.getByRole('link', { name: 'Lihat proyeknya' }).click();
     await expect(page).toHaveURL(new URL(linkProyek!).pathname);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Kanopi Alderon Twinwall');
     await expect(page.locator('dl')).toContainText('Sayung, Demak');

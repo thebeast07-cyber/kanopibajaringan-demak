@@ -7,7 +7,8 @@ function keBlob(canvas: HTMLCanvasElement, tipe: string): Promise<Blob | null> {
   return new Promise((resolve) => canvas.toBlob(resolve, tipe, KUALITAS));
 }
 
-export async function kecilkanFoto(file: File): Promise<Blob> {
+/** Foto yang sudah dikecilkan beserta ukurannya (piksel), supaya galeri bisa memesan kotak yang pas. */
+export async function kecilkanFotoDenganUkuran(file: File): Promise<{ blob: Blob; w: number; h: number }> {
   let gambar: ImageBitmap;
   try {
     gambar = await createImageBitmap(file);
@@ -24,10 +25,14 @@ export async function kecilkanFoto(file: File): Promise<Blob> {
 
   // Browser lama yang belum bisa WebP mengembalikan PNG; untuk foto, JPEG lebih kecil.
   const webp = await keBlob(canvas, 'image/webp');
-  if (webp && webp.type === 'image/webp') return webp;
+  if (webp && webp.type === 'image/webp') return { blob: webp, w: canvas.width, h: canvas.height };
   const jpeg = await keBlob(canvas, 'image/jpeg');
   if (!jpeg) throw new Error(`${file.name} gagal dikecilkan.`);
-  return jpeg;
+  return { blob: jpeg, w: canvas.width, h: canvas.height };
+}
+
+export async function kecilkanFoto(file: File): Promise<Blob> {
+  return (await kecilkanFotoDenganUkuran(file)).blob;
 }
 
 // Preview link di WhatsApp: belum ada sumber yang memastikan WebP didukung, dan gambar di atas
